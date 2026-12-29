@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div><h1>Marketing Dashboard</h1><p class="sub">Overview of contacts, campaigns and lead quality.</p></div>
+        <a class="btn" th:if="${canEdit}" th:href="@{/campaigns/new}">+ New campaign</a>
+    </div>
+
+    <div class="grid">
+        <div class="stat"><div class="num" th:text="${totalContacts}">0</div><div class="lbl">Total contacts</div></div>
+        <div class="stat"><div class="num" th:text="${totalCampaigns}">0</div><div class="lbl">Campaigns</div></div>
+        <div class="stat"><div class="num" th:text="${scheduledCampaigns}">0</div><div class="lbl">Scheduled</div></div>
+        <div class="stat"><div class="num" th:text="${#numbers.formatDecimal(avgOpenRate,1,1)} + '%'">0%</div><div class="lbl">Avg open rate</div></div>
+        <div class="stat"><div class="num" th:text="${#numbers.formatDecimal(avgClickRate,1,1)} + '%'">0%</div><div class="lbl">Avg click rate</div></div>
+        <div class="stat"><div class="num" th:text="${#numbers.formatDecimal(avgLeadScore,1,0)}">0</div><div class="lbl">Avg lead score</div></div>
+    </div>
+
+    <div class="two">
+        <div class="card">
+            <h2>Lead score distribution</h2>
+            <div class="chart-box"><canvas id="leadChart" th:attr="data-values=${hotLeads + ',' + warmLeads + ',' + coldLeads}"></canvas></div>
+        </div>
+        <div class="card">
+            <h2>Campaign performance (%)</h2>
+            <div class="chart-box"><canvas id="campChart" th:attr="data-labels=${chartLabels},data-open=${chartOpen},data-click=${chartClick}"></canvas></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Recent campaigns</h2>
+        <table>
+            <thead><tr><th>Name</th><th>Status</th><th>Sent</th><th>Open rate</th><th>Click rate</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${recentCampaigns}">
+                <td><a th:href="@{/campaigns/{id}(id=${c.id})}" th:text="${c.name}">Name</a></td>
+                <td><span class="badge" th:classappend="${c.status}" th:text="${c.status}">DRAFT</span></td>
+                <td th:text="${c.sent}">0</td>
+                <td th:text="${#numbers.formatDecimal(c.openRate,1,1)} + '%'">0%</td>
+                <td th:text="${#numbers.formatDecimal(c.clickRate,1,1)} + '%'">0%</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(recentCampaigns)}"><td colspan="5" class="muted">No campaigns yet</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    var lead = document.getElementById('leadChart');
+    var lv = lead.dataset.values.split(',').map(Number);
+    new Chart(lead, {
+        type: 'doughnut',
+        data: { labels: ['Hot', 'Warm', 'Cold'],
+                datasets: [{ data: lv, backgroundColor: ['#dc2626', '#f59e0b', '#38bdf8'] }] },
+        options: { maintainAspectRatio: false }
+    });
+    var camp = document.getElementById('campChart');
+    var labels = camp.dataset.labels.split('|').filter(function (x) { return x !== ''; });
+    var open = camp.dataset.open.split(',').filter(function (x) { return x !== ''; }).map(Number);
+    var click = camp.dataset.click.split(',').filter(function (x) { return x !== ''; }).map(Number);
+    new Chart(camp, {
+        type: 'bar',
+        data: { labels: labels,
+                datasets: [{ label: 'Open rate', data: open, backgroundColor: '#0f766e' },
+                           { label: 'Click rate', data: click, backgroundColor: '#f59e0b' }] },
+        options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Contact')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div>
+            <h1 th:text="${contact.fullName}">Name</h1>
+            <p class="sub" th:text="${contact.email}">email</p>
+        </div>
+        <form class="inline" method="post" th:action="@{/contacts/{id}/delete(id=${contact.id})}" th:if="${canEdit}">
+            <button class="btn red" type="submit">Delete contact</button>
+        </form>
+    </div>
+
+    <div class="two">
+        <div class="card">
+            <h2>Profile</h2>
+            <table>
+                <tr><th>Company</th><td th:text="${contact.company} ?: '-'">-</td></tr>
+                <tr><th>Phone</th><td th:text="${contact.phone} ?: '-'">-</td></tr>
+                <tr><th>Lead score</th><td><b th:text="${contact.leadScore}">0</b> / 100
+                    <span class="badge" th:classappend="${contact.level}" th:text="${contact.level}">COLD</span></td></tr>
+                <tr><th>Status</th><td><span class="badge" th:classappend="${contact.status}" th:text="${contact.status}">NEW</span></td></tr>
+                <tr><th>Created</th><td th:text="${#temporals.format(contact.createdAt,'dd MMM yyyy')}"></td></tr>
+                <tr><th>Last engaged</th><td th:text="${contact.lastEngagedAt != null} ? ${#temporals.format(contact.lastEngagedAt,'dd MMM yyyy HH:mm')} : '-'">-</td></tr>
+                <tr><th>Segments</th><td>
+                    <span class="badge" th:each="s : ${memberOf}" th:text="${s.name}" style="margin-right:4px">seg</span>
+                    <span class="muted" th:if="${#lists.isEmpty(memberOf)}">none</span></td></tr>
+            </table>
+            <div th:if="${canEdit}">
+                <form method="post" th:action="@{/contacts/{id}/status(id=${contact.id})}" class="row" style="margin-top:12px">
+                    <select name="status">
+                        <option>NEW</option><option>ENGAGED</option><option>CUSTOMER</option><option>UNSUBSCRIBED</option>
+                    </select>
+                    <button class="btn sec sm" type="submit">Change status</button>
+                </form>
+                <form method="post" th:action="@{/contacts/{id}/segment(id=${contact.id})}" class="row" style="margin-top:8px">
+                    <select name="segmentId">
+                        <option th:each="s : ${allSegments}" th:value="${s.id}" th:text="${s.name}">Segment</option>
+                    </select>
+                    <button class="btn sec sm" type="submit">Add to segment</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card" th:if="${canEdit}">
+            <h2>Record behaviour</h2>
+            <p class="muted">Each event adds points from the lead scoring rules and can trigger workflows.</p>
+            <form method="post" th:action="@{/contacts/{id}/event(id=${contact.id})}" class="row">
+                <select name="eventType">
+                    <option value="PAGE_VISIT">Page visit</option>
+                    <option value="EMAIL_OPENED">Email opened</option>
+                    <option value="EMAIL_CLICKED">Email clicked</option>
+                    <option value="FORM_SUBMIT">Form submitted</option>
+                </select>
+                <button class="btn" type="submit">Record event</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Activity timeline</h2>
+        <table>
+            <thead><tr><th>When</th><th>Event</th><th>Details</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${events}">
+                <td th:text="${#temporals.format(e.eventTime,'dd MMM yyyy HH:mm')}"></td>
+                <td><span class="badge" th:text="${e.eventType}">EVENT</span></td>
+                <td class="muted" th:text="${e.metadata}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(events)}"><td colspan="3" class="muted">No activity yet</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

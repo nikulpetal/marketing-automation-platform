@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Template builder')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Email template builder</h1>
+    <p class="sub">Build the email with blocks, see the live preview. Placeholders: {{firstName}} {{lastName}} {{company}}</p>
+    <form method="post" th:action="@{/templates/save}">
+        <input type="hidden" name="id" th:value="${template.id}">
+        <div class="two">
+            <div class="card">
+                <label class="f">Template name</label>
+                <input type="text" name="name" th:value="${template.name}" required style="width:100%">
+                <label class="f">Subject</label>
+                <input type="text" name="subject" th:value="${template.subject}" required style="width:100%">
+                <label class="f">Category</label>
+                <select name="category">
+                    <option th:selected="${template.category == 'Newsletter'}">Newsletter</option>
+                    <option th:selected="${template.category == 'Promotion'}">Promotion</option>
+                    <option th:selected="${template.category == 'Onboarding'}">Onboarding</option>
+                    <option th:selected="${template.category == 'Event'}">Event</option>
+                    <option th:selected="${template.category == 'Other'}">Other</option>
+                </select>
+                <label class="f">Add block</label>
+                <div class="snippets">
+                    <button class="btn sm sec" type="button" data-add="&lt;h2&gt;Heading&lt;/h2&gt;">Heading</button>
+                    <button class="btn sm sec" type="button" data-add="&lt;p&gt;Write your paragraph here.&lt;/p&gt;">Paragraph</button>
+                    <button class="btn sm sec" type="button" data-add="&lt;p&gt;&lt;a href='#' style='background:#0f766e;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none'&gt;Click here&lt;/a&gt;&lt;/p&gt;">Button</button>
+                    <button class="btn sm sec" type="button" data-add="&lt;p style='background:#fef3c7;padding:12px;border-radius:6px'&gt;Special offer: use code SAVE20&lt;/p&gt;">Offer box</button>
+                    <button class="btn sm sec" type="button" data-add="&lt;hr&gt;">Divider</button>
+                </div>
+                <label class="f">HTML body</label>
+                <textarea id="body" name="body" rows="12" required th:text="${template.body}"></textarea>
+            </div>
+            <div class="card">
+                <h2>Live preview</h2>
+                <iframe id="preview" class="preview" sandbox=""></iframe>
+            </div>
+        </div>
+        <p class="row">
+            <button class="btn" type="submit">Save template</button>
+            <a class="btn sec" th:href="@{/templates}">Cancel</a>
+        </p>
+    </form>
+</main>
+<script>
+    var body = document.getElementById('body');
+    var preview = document.getElementById('preview');
+    function refresh() { preview.srcdoc = body.value; }
+    body.addEventListener('input', refresh);
+    document.querySelectorAll('.snippets button').forEach(function (b) {
+        b.addEventListener('click', function () {
+            body.value = body.value + '\n' + b.getAttribute('data-add');
+            refresh();
+        });
+    });
+    refresh();
+</script>
+</body>
+</html>

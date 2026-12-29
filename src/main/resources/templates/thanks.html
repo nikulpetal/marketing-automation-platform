@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Thank you')}"></head>
+<body>
+<div class="auth">
+    <div class="box">
+        <h2>Thank you!</h2>
+        <p th:if="${message}" th:text="${message}"></p>
+        <p th:if="${message == null and done}">Your response has been recorded. 🎉</p>
+        <div th:if="${message == null and !done}">
+            <p>Thanks for clicking. Want to try the Pro Plan?</p>
+            <a class="btn" th:if="${campaignId != null and contactId != null}"
+               th:href="@{/track/convert/{c}/{u}(c=${campaignId},u=${contactId},v=${variant})}">Sign up for Pro Plan</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

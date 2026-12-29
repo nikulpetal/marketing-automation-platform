@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Campaign details')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div>
+            <h1 th:text="${campaign.name}">Campaign</h1>
+            <p class="sub"><span class="badge" th:classappend="${campaign.status}" th:text="${campaign.status}">DRAFT</span>
+                Subject: <b th:text="${campaign.subject}">subject</b>
+                <span th:if="${campaign.abTest}"> | B: <b th:text="${campaign.subjectB}"></b></span></p>
+            <p class="sub">Audience: <span th:text="${campaign.segment != null} ? ${campaign.segment.name} : 'All contacts'">All</span>
+                <span th:if="${campaign.sentAt != null}"> | Sent: <span th:text="${#temporals.format(campaign.sentAt,'dd MMM yyyy HH:mm')}"></span></span>
+                <span th:if="${campaign.scheduledAt != null and campaign.status == 'SCHEDULED'}"> | Scheduled: <span th:text="${#temporals.format(campaign.scheduledAt,'dd MMM yyyy HH:mm')}"></span></span></p>
+        </div>
+        <div class="row" th:if="${canEdit}">
+            <a class="btn sec" th:href="@{/campaigns/{id}/edit(id=${campaign.id})}">Edit</a>
+            <form class="inline" method="post" th:action="@{/campaigns/{id}/send(id=${campaign.id})}">
+                <button class="btn" type="submit">Send now</button></form>
+            <form class="inline" method="post" th:action="@{/campaigns/{id}/pause(id=${campaign.id})}" th:if="${campaign.status == 'SCHEDULED'}">
+                <button class="btn sec" type="submit">Pause</button></form>
+            <form class="inline" method="post" th:action="@{/campaigns/{id}/resume(id=${campaign.id})}" th:if="${campaign.status == 'PAUSED'}">
+                <button class="btn sec" type="submit">Resume</button></form>
+            <form class="inline" method="post" th:action="@{/campaigns/{id}/delete(id=${campaign.id})}">
+                <button class="btn red" type="submit">Delete</button></form>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="stat"><div class="num" th:text="${stats.sentCount}">0</div><div class="lbl">Sent</div></div>
+        <div class="stat"><div class="num" th:text="${#numbers.formatDecimal(stats.openRate,1,1)} + '%'">0</div><div class="lbl">Open rate (<span th:text="${stats.openedCount}">0</span>)</div></div>
+        <div class="stat"><div class="num" th:text="${#numbers.formatDecimal(stats.clickRate,1,1)} + '%'">0</div><div class="lbl">Click rate (<span th:text="${stats.clickedCount}">0</span>)</div></div>
+        <div class="stat"><div class="num" th:text="${#numbers.formatDecimal(stats.conversionRate,1,1)} + '%'">0</div><div class="lbl">Conversion (<span th:text="${stats.convertedCount}">0</span>)</div></div>
+        <div class="stat"><div class="num" th:text="${#numbers.formatDecimal(stats.bounceRate,1,1)} + '%'">0</div><div class="lbl">Bounce rate (<span th:text="${stats.bounceCount}">0</span>)</div></div>
+    </div>
+
+    <div class="two">
+        <div class="card">
+            <h2>Funnel</h2>
+            <div class="chart-box"><canvas id="funnel"
+                 th:attr="data-values=${stats.sentCount + ',' + stats.openedCount + ',' + stats.clickedCount + ',' + stats.convertedCount + ',' + stats.bounceCount}"></canvas></div>
+        </div>
+        <div class="card" th:if="${campaign.abTest}">
+            <h2>A/B test result</h2>
+            <table>
+                <thead><tr><th>Version</th><th>Sent</th><th>Open rate</th><th>Click rate</th></tr></thead>
+                <tbody>
+                <tr><td>A</td><td th:text="${stats.sentA}">0</td><td th:text="${#numbers.formatDecimal(openA,1,1)} + '%'">0</td><td th:text="${#numbers.formatDecimal(clickA,1,1)} + '%'">0</td></tr>
+                <tr><td>B</td><td th:text="${stats.sentB}">0</td><td th:text="${#numbers.formatDecimal(openB,1,1)} + '%'">0</td><td th:text="${#numbers.formatDecimal(clickB,1,1)} + '%'">0</td></tr>
+                </tbody>
+            </table>
+            <p>Winner (by open rate): <span class="badge hot" th:text="${winner}">A</span></p>
+        </div>
+        <div class="card" th:unless="${campaign.abTest}">
+            <h2>Email content</h2>
+            <pre style="white-space:pre-wrap" th:text="${campaign.content}"></pre>
+        </div>
+    </div>
+
+    <div class="card" th:if="${canEdit}">
+        <h2>Demo tools</h2>
+        <p class="muted">Opens and clicks normally come from the tracking links inside real emails.
+            For a demo you can simulate recipient behaviour: it records opens, clicks and conversions,
+            updates the statistics and the lead scores, and triggers workflows.</p>
+        <form method="post" th:action="@{/campaigns/{id}/simulate(id=${campaign.id})}">
+            <button class="btn sec" type="submit">Simulate recipient engagement</button>
+        </form>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    var f = document.getElementById('funnel');
+    new Chart(f, {
+        type: 'bar',
+        data: { labels: ['Sent', 'Opened', 'Clicked', 'Converted', 'Bounced'],
+                datasets: [{ label: 'Contacts', data: f.dataset.values.split(',').map(Number),
+                             backgroundColor: ['#0f766e', '#14b8a6', '#f59e0b', '#16a34a', '#dc2626'] }] },
+        options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+</script>
+</body>
+</html>

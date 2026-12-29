@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Campaign')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1 th:text="${campaign.id == null} ? 'New campaign' : 'Edit campaign'">Campaign</h1>
+    <p class="sub">Use {{firstName}}, {{lastName}}, {{company}} in subject or content to personalise.</p>
+
+    <div class="card" th:if="${campaign.id == null}">
+        <form method="get" th:action="@{/campaigns/new}" class="row">
+            <b>Start from a template:</b>
+            <select name="templateId">
+                <option th:each="t : ${templates}" th:value="${t.id}" th:text="${t.name}">Template</option>
+            </select>
+            <button class="btn sec" type="submit">Load</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <form method="post" th:action="@{/campaigns/save}">
+            <input type="hidden" name="id" th:value="${campaign.id}">
+            <label class="f">Campaign name</label>
+            <input type="text" name="name" th:value="${campaign.name}" style="width:100%" required>
+            <label class="f">Subject (version A)</label>
+            <input type="text" name="subject" th:value="${campaign.subject}" style="width:100%" required>
+            <label class="f"><input type="checkbox" name="abTest" th:checked="${campaign.abTest}"> Enable A/B test (half of the contacts get subject B)</label>
+            <input type="text" name="subjectB" th:value="${campaign.subjectB}" placeholder="Subject B (only for A/B test)" style="width:100%">
+            <label class="f">Email content (HTML allowed)</label>
+            <textarea name="content" rows="9" required th:text="${campaign.content}"></textarea>
+            <label class="f">Audience (segment)</label>
+            <select name="segmentId">
+                <option value="">All contacts</option>
+                <option th:each="s : ${segments}" th:value="${s.id}" th:text="${s.name}"
+                        th:selected="${campaign.segment != null and campaign.segment.id == s.id}">Segment</option>
+            </select>
+            <label class="f">Schedule date and time (only for Schedule button)</label>
+            <input type="datetime-local" name="scheduledAt"
+                   th:value="${campaign.scheduledAt != null} ? ${#strings.replace(#temporals.format(campaign.scheduledAt,'yyyy-MM-dd HH:mm'),' ','T')} : ''">
+            <p class="row" style="margin-top:16px">
+                <button class="btn sec" type="submit" name="action" value="draft">Save draft</button>
+                <button class="btn" type="submit" name="action" value="schedule">Schedule</button>
+                <button class="btn" type="submit" name="action" value="send">Send now</button>
+                <a class="btn sec" th:href="@{/campaigns}">Cancel</a>
+            </p>
+        </form>
+    </div>
+</main>
+</body>
+</html>

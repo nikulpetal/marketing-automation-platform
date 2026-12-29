@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Segments')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div><h1>Customer Segments</h1><p class="sub">Groups of contacts for targeted campaigns.</p></div>
+        <a class="btn" th:if="${canEdit}" th:href="@{/segments/new}">+ New segment</a>
+    </div>
+    <div class="card">
+        <table>
+            <thead><tr><th>Segment</th><th>Rule</th><th>Contacts</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${segments}">
+                <td><a th:href="@{/segments/{id}(id=${s.id})}" th:text="${s.name}">Name</a><br>
+                    <span class="muted" th:text="${s.description}"></span></td>
+                <td><code th:text="${s.criteria}">rule</code></td>
+                <td><b th:text="${s.memberCount}">0</b></td>
+                <td class="row">
+                    <a class="btn sm sec" th:href="@{/segments/{id}(id=${s.id})}">Open</a>
+                    <form class="inline" method="post" th:action="@{/segments/{id}/refresh(id=${s.id})}" th:if="${canEdit}">
+                        <button class="btn sm sec" type="submit">Refresh</button></form>
+                    <form class="inline" method="post" th:action="@{/segments/{id}/delete(id=${s.id})}" th:if="${canEdit}">
+                        <button class="btn sm red" type="submit">Delete</button></form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(segments)}"><td colspan="4" class="muted">No segments yet</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Marketing Automation'">Marketing Automation</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="top" th:fragment="nav">
+    <div class="brand"><a th:href="@{/dashboard}">📣 MarketingAuto</a></div>
+    <div class="links">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/campaigns}">Campaigns</a>
+        <a th:href="@{/contacts}">Contacts</a>
+        <a th:href="@{/segments}">Segments</a>
+        <a th:href="@{/templates}">Templates</a>
+        <a th:href="@{/workflows}">Workflows</a>
+        <a th:href="@{/scoring}">Lead Scoring</a>
+        <a th:href="@{/admin}" th:if="${isAdmin}">Admin</a>
+    </div>
+    <form class="logout" method="post" th:action="@{/logout}">
+        <span th:text="${currentUser}">user</span>
+        <button type="submit">Logout</button>
+    </form>
+</nav>
+<div th:fragment="flash">
+    <div class="alert ok" th:if="${msg}" th:text="${msg}"></div>
+    <div class="alert err" th:if="${error}" th:text="${error}"></div>
+</div>
+</body>
+</html>

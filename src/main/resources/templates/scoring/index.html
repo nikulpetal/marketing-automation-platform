@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lead scoring')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div><h1>Lead Scoring</h1><p class="sub">Who is most likely to buy? Higher score means more interested.</p></div>
+        <a class="btn sec" th:if="${isAdmin}" th:href="@{/admin/scoring-rules}">Manage rules</a>
+    </div>
+    <div class="grid">
+        <div class="stat"><div class="num" th:text="${hotLeads}">0</div><div class="lbl">Hot leads (score &ge; <span th:text="${hot}">80</span>)</div></div>
+        <div class="stat"><div class="num" th:text="${warmLeads}">0</div><div class="lbl">Warm leads (<span th:text="${warm}">50</span> to <span th:text="${hot - 1}">79</span>)</div></div>
+        <div class="stat"><div class="num" th:text="${coldLeads}">0</div><div class="lbl">Cold leads (below <span th:text="${warm}">50</span>)</div></div>
+    </div>
+    <div class="two">
+        <div class="card">
+            <h2>Distribution</h2>
+            <div class="chart-box"><canvas id="dist" th:attr="data-values=${hotLeads + ',' + warmLeads + ',' + coldLeads}"></canvas></div>
+        </div>
+        <div class="card">
+            <h2>How the score works</h2>
+            <ol>
+                <li>Each action has points in the rules table (points = value x weight).</li>
+                <li>When a contact opens, clicks, visits or submits, the points are added.</li>
+                <li>New contacts get starting points for a complete profile (company, phone).</li>
+                <li>Score stays between 0 and 100.</li>
+                <li>No activity for <b th:text="${decayDays}">30</b> days: minus 5 points every night.</li>
+                <li>Unsubscribe gives negative points.</li>
+            </ol>
+        </div>
+    </div>
+    <div class="two">
+        <div class="card">
+            <h2>Top leads</h2>
+            <table>
+                <thead><tr><th>Contact</th><th>Score</th><th>Level</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${topLeads}">
+                    <td><a th:href="@{/contacts/{id}(id=${c.id})}" th:text="${c.fullName}">Name</a></td>
+                    <td th:text="${c.leadScore}">0</td>
+                    <td><span class="badge" th:classappend="${c.level}" th:text="${c.level}">COLD</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card">
+            <h2>Scoring rules</h2>
+            <table>
+                <thead><tr><th>Condition</th><th>Points</th><th>Weight</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${rules}">
+                    <td><code th:text="${r.ruleCondition}">rule</code></td>
+                    <td th:text="${r.scoreValue}">0</td>
+                    <td th:text="${r.weight}">1.0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    var d = document.getElementById('dist');
+    new Chart(d, {
+        type: 'doughnut',
+        data: { labels: ['Hot', 'Warm', 'Cold'],
+                datasets: [{ data: d.dataset.values.split(',').map(Number), backgroundColor: ['#dc2626', '#f59e0b', '#38bdf8'] }] },
+        options: { maintainAspectRatio: false }
+    });
+</script>
+</body>
+</html>

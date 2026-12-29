@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Contacts')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div><h1>Contacts &amp; Leads</h1><p class="sub">Every contact has a lead score from 0 to 100.</p></div>
+        <div class="row">
+            <a class="btn sec" th:href="@{/contacts/export}">Export CSV</a>
+            <a class="btn" th:if="${canEdit}" th:href="@{/contacts/import}">Import CSV</a>
+        </div>
+    </div>
+
+    <div class="card" th:if="${canEdit}">
+        <h2>Add contact</h2>
+        <form method="post" th:action="@{/contacts/add}" class="row">
+            <input type="email" name="email" placeholder="Email *" required>
+            <input type="text" name="firstName" placeholder="First name">
+            <input type="text" name="lastName" placeholder="Last name">
+            <input type="text" name="company" placeholder="Company">
+            <input type="text" name="phone" placeholder="Phone">
+            <button class="btn" type="submit">Add</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <form method="get" th:action="@{/contacts}" class="row" style="margin-bottom:12px">
+            <input type="text" name="q" th:value="${q}" placeholder="Search name, email, company">
+            <select name="level">
+                <option value="">All levels</option>
+                <option value="HOT" th:selected="${level == 'HOT'}">Hot</option>
+                <option value="WARM" th:selected="${level == 'WARM'}">Warm</option>
+                <option value="COLD" th:selected="${level == 'COLD'}">Cold</option>
+            </select>
+            <button class="btn sec" type="submit">Filter</button>
+        </form>
+        <table>
+            <thead><tr><th>Name</th><th>Company</th><th>Score</th><th>Level</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${contacts}">
+                <td><a th:href="@{/contacts/{id}(id=${c.id})}" th:text="${c.fullName}">Name</a><br>
+                    <span class="muted" th:text="${c.email}">email</span></td>
+                <td th:text="${c.company} ?: '-'">-</td>
+                <td><span class="bar"><span th:style="'width:' + ${c.leadScore} + '%'"></span></span>
+                    <b th:text="${c.leadScore}">0</b></td>
+                <td><span class="badge" th:classappend="${c.level}" th:text="${c.level}">COLD</span></td>
+                <td><span class="badge" th:classappend="${c.status}" th:text="${c.status}">NEW</span></td>
+                <td><a class="btn sm sec" th:href="@{/contacts/{id}(id=${c.id})}">View</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(contacts)}"><td colspan="6" class="muted">No contacts found</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

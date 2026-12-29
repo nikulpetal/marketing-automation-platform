@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Workflows')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Automated Workflows</h1>
+    <p class="sub">WHEN something happens to a contact, DO an action automatically.</p>
+
+    <div class="card" th:if="${canEdit}">
+        <h2>New workflow</h2>
+        <form method="post" th:action="@{/workflows/save}">
+            <div class="row">
+                <input type="text" name="name" placeholder="Workflow name" required style="min-width:240px">
+                <b>WHEN</b>
+                <select name="triggerEvent">
+                    <option value="CONTACT_CREATED">a contact is created</option>
+                    <option value="EMAIL_OPENED">an email is opened</option>
+                    <option value="EMAIL_CLICKED">an email link is clicked</option>
+                    <option value="PAGE_VISIT">a page is visited</option>
+                    <option value="FORM_SUBMIT">a form is submitted</option>
+                    <option value="BECAME_HOT">lead becomes HOT</option>
+                </select>
+                <b>DO</b>
+                <select name="action" id="action">
+                    <option value="ADD_SCORE">add lead score points</option>
+                    <option value="ADD_TO_SEGMENT">add to segment</option>
+                    <option value="SEND_EMAIL">send an email template</option>
+                    <option value="SET_STATUS">set contact status</option>
+                </select>
+            </div>
+            <div class="row" style="margin-top:10px">
+                <span id="f-points"><input type="number" name="points" placeholder="Points, e.g. 10" value="10"></span>
+                <span id="f-segment" style="display:none"><select name="segmentId">
+                    <option th:each="s : ${segments}" th:value="${s.id}" th:text="${s.name}">Segment</option></select></span>
+                <span id="f-template" style="display:none"><select name="templateId">
+                    <option th:each="t : ${templates}" th:value="${t.id}" th:text="${t.name}">Template</option></select></span>
+                <span id="f-status" style="display:none"><select name="status">
+                    <option>ENGAGED</option><option>CUSTOMER</option><option>NEW</option></select></span>
+                <button class="btn" type="submit">Create workflow</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead><tr><th>Name</th><th>WHEN</th><th>DO</th><th>Value</th><th>Active</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="w : ${workflows}">
+                <td th:text="${w.name}">Name</td>
+                <td><code th:text="${w.triggerEvent}">trigger</code></td>
+                <td><code th:text="${w.action}">action</code></td>
+                <td th:text="${w.actionValue}">value</td>
+                <td><span class="badge" th:classappend="${w.active} ? 'COMPLETED' : 'PAUSED'" th:text="${w.active} ? 'ON' : 'OFF'">ON</span></td>
+                <td class="row" th:if="${canEdit}">
+                    <form class="inline" method="post" th:action="@{/workflows/{id}/toggle(id=${w.id})}">
+                        <button class="btn sm sec" type="submit">Toggle</button></form>
+                    <form class="inline" method="post" th:action="@{/workflows/{id}/delete(id=${w.id})}">
+                        <button class="btn sm red" type="submit">Delete</button></form>
+                </td>
+                <td th:unless="${canEdit}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(workflows)}"><td colspan="6" class="muted">No workflows yet</td></tr>
+            </tbody>
+        </table>
+        <p class="muted">Values: points, segment id, template id or status depending on the action.</p>
+    </div>
+</main>
+<script>
+    var actionSel = document.getElementById('action');
+    function showField() {
+        var map = { ADD_SCORE: 'f-points', ADD_TO_SEGMENT: 'f-segment', SEND_EMAIL: 'f-template', SET_STATUS: 'f-status' };
+        Object.keys(map).forEach(function (k) {
+            var el = document.getElementById(map[k]);
+            if (el) { el.style.display = (k === actionSel.value) ? '' : 'none'; }
+        });
+    }
+    if (actionSel) { actionSel.addEventListener('change', showField); showField(); }
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div><h1>Admin Dashboard</h1><p class="sub">System overview and administration.</p></div>
+        <div class="row">
+            <a class="btn" th:href="@{/admin/users}">Manage users</a>
+            <a class="btn sec" th:href="@{/admin/scoring-rules}">Scoring rules</a>
+        </div>
+    </div>
+    <div class="grid">
+        <div class="stat"><div class="num" th:text="${userCount}">0</div><div class="lbl">Users</div></div>
+        <div class="stat"><div class="num" th:text="${contactCount}">0</div><div class="lbl">Contacts</div></div>
+        <div class="stat"><div class="num" th:text="${campaignCount}">0</div><div class="lbl">Campaigns</div></div>
+        <div class="stat"><div class="num" th:text="${workflowCount}">0</div><div class="lbl">Workflows</div></div>
+        <div class="stat"><div class="num" th:text="${ruleCount}">0</div><div class="lbl">Scoring rules</div></div>
+        <div class="stat"><div class="num" th:text="${eventCount}">0</div><div class="lbl">Tracked events</div></div>
+    </div>
+    <div class="card">
+        <h2>Latest tracked events</h2>
+        <table>
+            <thead><tr><th>When</th><th>Contact</th><th>Event</th><th>Details</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${recentEvents}">
+                <td th:text="${#temporals.format(e.eventTime,'dd MMM HH:mm')}"></td>
+                <td th:text="${e.contact.fullName}">Contact</td>
+                <td><span class="badge" th:text="${e.eventType}">EVENT</span></td>
+                <td class="muted" th:text="${e.metadata}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

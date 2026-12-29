@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Login')}"></head>
+<body>
+<div class="auth">
+    <div class="box">
+        <h2>Login</h2>
+        <div class="alert err" th:if="${param.error}">Wrong email or password</div>
+        <div class="alert ok" th:if="${param.logout}">You are logged out</div>
+        <div class="alert ok" th:if="${param.registered}">Account created. Please login.</div>
+        <form method="post" th:action="@{/login}">
+            <input type="email" name="username" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button class="btn" type="submit">Login</button>
+        </form>
+        <p class="muted">No account? <a th:href="@{/register}">Register</a></p>
+        <p class="muted" style="font-size:12px">Demo admin: admin@marketing.com / Admin@123</p>
+    </div>
+</div>
+</body>
+</html>

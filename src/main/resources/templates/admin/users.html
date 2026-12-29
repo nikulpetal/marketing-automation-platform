@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>User management</h1>
+    <p class="sub">ADMIN: everything. MARKETING: create and edit. USER: view only.</p>
+    <div class="card">
+        <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.name}">Name</td>
+                <td th:text="${u.email}">email</td>
+                <td>
+                    <form class="inline row" method="post" th:action="@{/admin/users/{id}/role(id=${u.id})}">
+                        <select name="role">
+                            <option value="ADMIN" th:selected="${u.role == 'ADMIN'}">ADMIN</option>
+                            <option value="MARKETING" th:selected="${u.role == 'MARKETING'}">MARKETING</option>
+                            <option value="USER" th:selected="${u.role == 'USER'}">USER</option>
+                        </select>
+                        <button class="btn sm sec" type="submit">Save</button>
+                    </form>
+                </td>
+                <td><form class="inline" method="post" th:action="@{/admin/users/{id}/delete(id=${u.id})}">
+                    <button class="btn sm red" type="submit">Delete</button></form></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

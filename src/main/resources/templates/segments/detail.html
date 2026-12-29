@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Segment')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div>
+            <h1 th:text="${segment.name}">Segment</h1>
+            <p class="sub"><span th:text="${segment.description}"></span> Rule: <code th:text="${segment.criteria}"></code></p>
+        </div>
+        <form class="inline" method="post" th:action="@{/segments/{id}/refresh(id=${segment.id})}" th:if="${canEdit}">
+            <button class="btn" type="submit">Refresh members</button></form>
+    </div>
+    <div class="card" th:if="${canEdit}">
+        <form method="post" th:action="@{/segments/{id}/add(id=${segment.id})}" class="row">
+            <select name="contactId">
+                <option th:each="c : ${allContacts}" th:value="${c.id}" th:text="${c.fullName + ' (' + c.email + ')'}">Contact</option>
+            </select>
+            <button class="btn sec" type="submit">Add contact to segment</button>
+        </form>
+    </div>
+    <div class="card">
+        <h2>Members (<span th:text="${#lists.size(members)}">0</span>)</h2>
+        <table>
+            <thead><tr><th>Name</th><th>Score</th><th>Level</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${members}">
+                <td><a th:href="@{/contacts/{id}(id=${c.id})}" th:text="${c.fullName}">Name</a></td>
+                <td th:text="${c.leadScore}">0</td>
+                <td><span class="badge" th:classappend="${c.level}" th:text="${c.level}">COLD</span></td>
+                <td><form class="inline" method="post" th:action="@{/segments/{id}/remove/{cid}(id=${segment.id},cid=${c.id})}" th:if="${canEdit}">
+                    <button class="btn sm sec" type="submit">Remove</button></form></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(members)}"><td colspan="4" class="muted">No members</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

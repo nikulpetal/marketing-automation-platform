@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Scoring rules')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Lead scoring rules</h1>
+    <p class="sub">Points added to a contact's score = value x weight. Use negative values to reduce the score.
+        Event names: EMAIL_OPENED, EMAIL_CLICKED, PAGE_VISIT, FORM_SUBMIT, PROFILE_COMPANY, PROFILE_PHONE, UNSUBSCRIBED.</p>
+    <div class="card">
+        <form method="post" th:action="@{/admin/scoring-rules/add}" class="row">
+            <input type="text" name="condition" placeholder="Condition, e.g. PAGE_VISIT" required>
+            <input type="number" name="scoreValue" placeholder="Points" required style="width:110px">
+            <input type="number" step="0.1" name="weight" value="1.0" style="width:90px">
+            <button class="btn" type="submit">Add rule</button>
+        </form>
+    </div>
+    <div class="card">
+        <table>
+            <thead><tr><th>Condition</th><th>Points</th><th>Weight</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${rules}">
+                <td><code th:text="${r.ruleCondition}">rule</code></td>
+                <td th:text="${r.scoreValue}">0</td>
+                <td th:text="${r.weight}">1.0</td>
+                <td><form class="inline" method="post" th:action="@{/admin/scoring-rules/{id}/delete(id=${r.id})}">
+                    <button class="btn sm red" type="submit">Delete</button></form></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

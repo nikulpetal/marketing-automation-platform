@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New segment')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>New segment</h1>
+    <p class="sub">Choose a rule. Contacts matching the rule are added automatically (use Refresh to re-check later).</p>
+    <div class="card">
+        <form method="post" th:action="@{/segments/save}">
+            <label class="f">Name</label>
+            <input type="text" name="name" required style="width:100%">
+            <label class="f">Description</label>
+            <input type="text" name="description" style="width:100%">
+            <label class="f">Rule</label>
+            <div class="row">
+                <select name="criteriaType">
+                    <option value="SCORE_GE">Lead score is at least</option>
+                    <option value="SCORE_LT">Lead score is below</option>
+                    <option value="NEW_DAYS">Joined in the last N days</option>
+                    <option value="ENGAGED_DAYS">Engaged in the last N days</option>
+                    <option value="STATUS">Status is (NEW, ENGAGED, CUSTOMER)</option>
+                    <option value="HAS_COMPANY">Has a company</option>
+                    <option value="ALL">All contacts</option>
+                    <option value="MANUAL">Manual (I add contacts myself)</option>
+                </select>
+                <input type="text" name="criteriaValue" placeholder="Value, e.g. 80">
+            </div>
+            <p class="row" style="margin-top:16px">
+                <button class="btn" type="submit">Create segment</button>
+                <a class="btn sec" th:href="@{/segments}">Cancel</a>
+            </p>
+        </form>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Campaigns')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div><h1>Email Campaigns</h1><p class="sub">Create, schedule and send campaigns.</p></div>
+        <div class="row">
+            <a class="btn sec" th:href="@{/campaigns/export}">Download report (CSV)</a>
+            <a class="btn" th:if="${canEdit}" th:href="@{/campaigns/new}">+ New campaign</a>
+        </div>
+    </div>
+    <div class="card">
+        <table>
+            <thead><tr><th>Campaign</th><th>Audience</th><th>Status</th><th>Sent</th><th>Open</th><th>Click</th><th>Bounce</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${campaigns}">
+                <td><a th:href="@{/campaigns/{id}(id=${c.id})}" th:text="${c.name}">Name</a>
+                    <span class="badge" th:if="${c.abTest}">A/B</span><br>
+                    <span class="muted" th:text="${c.subject}">subject</span></td>
+                <td th:text="${c.segmentName}">All</td>
+                <td><span class="badge" th:classappend="${c.status}" th:text="${c.status}">DRAFT</span>
+                    <div class="muted" th:if="${c.scheduledAt != null and c.status == 'SCHEDULED'}"
+                         th:text="${#temporals.format(c.scheduledAt,'dd MMM HH:mm')}"></div></td>
+                <td th:text="${c.sent}">0</td>
+                <td th:text="${#numbers.formatDecimal(c.openRate,1,1)} + '%'">0%</td>
+                <td th:text="${#numbers.formatDecimal(c.clickRate,1,1)} + '%'">0%</td>
+                <td th:text="${#numbers.formatDecimal(c.bounceRate,1,1)} + '%'">0%</td>
+                <td><a class="btn sm sec" th:href="@{/campaigns/{id}(id=${c.id})}">View</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(campaigns)}"><td colspan="8" class="muted">No campaigns yet</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

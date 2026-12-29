@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Email templates')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div><h1>Email Templates</h1><p class="sub">Reusable email designs for campaigns and workflows.</p></div>
+        <a class="btn" th:if="${canEdit}" th:href="@{/templates/new}">+ New template</a>
+    </div>
+    <div class="card">
+        <table>
+            <thead><tr><th>Name</th><th>Subject</th><th>Category</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="t : ${templates}">
+                <td th:text="${t.name}">Name</td>
+                <td th:text="${t.subject}">Subject</td>
+                <td><span class="badge" th:text="${t.category}">cat</span></td>
+                <td class="row">
+                    <a class="btn sm sec" th:href="@{/templates/{id}/edit(id=${t.id})}">Open</a>
+                    <a class="btn sm" th:if="${canEdit}" th:href="@{/campaigns/new(templateId=${t.id})}">Use in campaign</a>
+                    <form class="inline" method="post" th:action="@{/templates/{id}/delete(id=${t.id})}" th:if="${canEdit}">
+                        <button class="btn sm red" type="submit">Delete</button></form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(templates)}"><td colspan="4" class="muted">No templates yet</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

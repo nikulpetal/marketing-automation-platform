@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Welcome')}"></head>
+<body>
+<div class="hero">
+    <h1>📣 Marketing Automation Platform</h1>
+    <p class="sub">Email campaigns, lead scoring, customer segmentation and campaign analytics in one place.</p>
+    <p>
+        <a class="btn" th:href="@{/login}">Login</a>
+        <a class="btn sec" th:href="@{/register}">Create account</a>
+        <a class="btn sec" th:href="@{/dashboard}">Open dashboard</a>
+    </p>
+    <p class="muted">Built with Spring Boot, Hibernate / JPA, MySQL and Thymeleaf.</p>
+</div>
+</body>
+</html>

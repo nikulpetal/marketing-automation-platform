@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Import contacts')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="content">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Import contacts</h1>
+    <p class="sub">Upload a CSV file with columns: email, first_name, last_name, company, phone.</p>
+    <div class="card">
+        <form method="post" th:action="@{/contacts/import}" enctype="multipart/form-data" class="row">
+            <input type="file" name="file" accept=".csv" required>
+            <button class="btn" type="submit">Import</button>
+            <a class="btn sec" th:href="@{/sample-contacts.csv}">Download sample CSV</a>
+            <a class="btn sec" th:href="@{/contacts}">Back</a>
+        </form>
+    </div>
+</main>
+</body>
+</html>
