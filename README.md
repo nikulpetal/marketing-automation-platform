@@ -48,3 +48,5 @@ Java 17, Spring Boot 4, Spring Data JPA / Hibernate, Spring Security, Thymeleaf,
 
 ## Database tables
 users, contacts, segments, segment_members, campaigns, campaign_stats, email_templates, workflows, lead_scoring_rules, tracking_events
+## Internship Task Link
+https://www.freeinternships.in/java-full-stack-internship/free-java-full-stack-internship-virtual-marketing-automation-jv-crm-004.php
